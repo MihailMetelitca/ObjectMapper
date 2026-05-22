@@ -1,3 +1,46 @@
+server:
+  port: 8088                       # Порт, на котором запустится приложение
+
 spring:
   application:
-    name: ObjectMapper
+    name: objectMapper-app     # Имя приложения
+
+  # Настройки базы данных (используем H2 in-memory для разработки)
+  datasource:
+    url: jdbc:h2:mem:testdb         # In-memory БД, данные существуют только во время работы
+    driver-class-name: org.h2.Driver
+    username: admin
+    password:
+
+  # Настройки JPA / Hibernate
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop         # Создаёт таблицы при запуске и удаляет при остановке
+    show-sql: true                  # Показывать SQL-запросы в консоли
+    properties:
+      hibernate:
+        format_sql: true            # Форматировать SQL для удобного чтения
+
+  # Консоль H2 (позволяет выполнять SQL-запросы через браузер)
+  h2:
+    console:
+      enabled: true
+      path: /h2-console            # Доступно по адресу http://localhost:8080/h2-console
+
+  # Настройки Jackson (ObjectMapper) – формат дат и работа с неизвестными полями
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+
+# Логирование (для отладки Jackson и SQL)
+  logging:
+  level:
+    root: INFO
+    com.example.objectMapper-app: DEBUG          # Логи нашего приложения
+    org.springframework.web: DEBUG       # Логи HTTP-запросов
+    com.fasterxml.jackson: TRACE         # Подробно о работе Jackson (при необходимости)
+    org.hibernate.SQL: DEBUG             # SQL-запросы (дублирует spring.jpa.show-sql)
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE  # Значения параметров запросов
